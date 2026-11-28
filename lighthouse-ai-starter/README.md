@@ -5,6 +5,30 @@ An experimental 2D lighthouse puzzle game developed through collaboration betwee
 ## Concept
 Rotate a lighthouse beam. Illuminated paths become real; unlit paths disappear. Guide a small traveler safely between islands, timing light and movement. Art direction: midnight navy, amber warmth, sea fog, quiet expressive details.
 
+## 本地游玩
+
+需要 Node.js 22.18 或更新版本。进入项目目录后运行：
+
+```sh
+cd lighthouse-ai-starter
+npm ci
+npm run dev
+```
+
+打开终端显示的网址（默认 `http://127.0.0.1:5173`），点击「开始守灯」。把鼠标移到编号菱形上，或按住方向键左右转灯。松开方向键后灯光停在当前方向。桥成形后旅人自动通过，站稳后再照下一段。`Esc` 暂停，`R` 重试当前关卡。声景可在右下角开启。
+
+桥中央的菱形是受光判定点。保持照亮，桥才会成形。灯光移开时旅人会停住，短时间内补光可以继续，失光太久则回到上一座安全岛。
+
+## 构建与测试
+
+```sh
+npm test
+npm run build
+npm run preview -- --port 4173 --strictPort
+```
+
+保留预览进程，在另一终端运行 `npm run test:browser`。这会启动已安装的 Chrome，检查三关、暂停、重试和中断恢复，并将实际截图存入 `test-results/`。可通过 `LIGHTHOUSE_SCREENSHOTS` 指定输出目录。生产页面、程序绘制的美术和浏览器合成音频均可离线运行。
+
 ## Collaboration
 - **GitHub Issues**: GPT -> Codex tasks, design discussion.
 - **Branches and Pull Requests**: Codex -> GPT code, explanations, evidence.
