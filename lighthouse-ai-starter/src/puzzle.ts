@@ -40,7 +40,7 @@ export class Puzzle {
       const dx = Math.cos(heading);
       const dy = Math.sin(heading);
       const edge = (point: Point & { radius: number }, sign: number) => {
-        const distance = point.radius / Math.hypot(dx / .81, dy / .34);
+        const distance = point.radius / Math.hypot(dx / .81, dy / .28);
         return { x: point.x + dx * distance * sign, y: point.y + dy * distance * sign };
       };
       const entry = edge(from, 1);

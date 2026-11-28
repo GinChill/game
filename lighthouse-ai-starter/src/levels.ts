@@ -22,7 +22,7 @@ export const levels: Level[] = [
     title: '借一束光',
     subtitle: '初夜',
     instruction: '瞄准桥影中央的菱形，等旅人踏上下一座岛。',
-    arrival: '两段桥在身后隐去。窗里有人为他留着一盏灯。',
+    arrival: '海路已经走完。窗里有人为他留着一盏灯。',
     settle: 0.14,
     initialAngle: -0.25,
     islands: [
