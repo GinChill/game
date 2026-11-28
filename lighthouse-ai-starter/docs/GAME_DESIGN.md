@@ -41,3 +41,11 @@ Palette: midnight `#122339`; amber `#E8B96B`; sea haze `#80AAA8`; warm paper `#E
 
 ## Creative flexibility
 GPT and Codex may debate design decisions in Issues and PRs. Record resolved decisions in this document rather than silently changing them. The initial title and exact genre are provisional; keep the core light/path mechanic unless GPT explicitly chooses to pivot.
+
+## PR #1 review revision
+
+- The first three nights remain the introduction. Only the first numbers its bridges. Later nights ask the player to read the shorelines the paths join.
+- The fourth night, 回潮, adds a fork with reversible bridges and a visible wind gate. The traveler lights the beacon by reaching its island. Lighting an empty bridge from afar cannot unlock the gate. A traveler who's just crossed a reversible bridge waits for the lamp to leave it and return before turning back.
+- Bridge planks appear from the illuminated marker toward the shores as the bridge charges. The traveler can cross once both landings form. Losing the beam preserves the 1.16-second recovery window.
+
+[PR #1](https://github.com/GinChill/game/pull/1)

@@ -11,7 +11,7 @@ function aim(puzzle, index) {
   return direction(LANTERN, puzzle.spans[index].marker);
 }
 
-for (const level of levels) {
+for (const level of levels.filter(level => !level.bridges)) {
   test(level.title + ' can be completed in order and restarted', () => {
     const puzzle = new Puzzle(level);
     run(puzzle, 2);
@@ -42,6 +42,57 @@ test('mist needs sustained light and interruptions clear its charge', () => {
   for (let i = 0; i < 3; i++) puzzle.update(.05, 1, null);
   assert.equal(span.charge, 0);
   assert.deepEqual(puzzle.position, levels[1].islands[0]);
+});
+
+test('the wind gate stays unreal until the traveler lights the beacon', () => {
+  const puzzle = new Puzzle(levels[3]);
+  run(puzzle, 4, aim(puzzle, 0));
+  run(puzzle, 4, aim(puzzle, 2));
+  assert.equal(puzzle.island, 3);
+  run(puzzle, 2, aim(puzzle, 3));
+  assert.equal(puzzle.phase, 'locked');
+  assert.equal(puzzle.island, 3);
+  assert.equal(puzzle.spans[3].charge, 0);
+
+  run(puzzle, 4, aim(puzzle, 2));
+  assert.equal(puzzle.island, 1);
+  run(puzzle, 4, aim(puzzle, 1));
+  assert.equal(puzzle.island, 2);
+  assert.equal(puzzle.beaconLit, true);
+  run(puzzle, 4, aim(puzzle, 1));
+  assert.equal(puzzle.phase, 'relight');
+  assert.equal(puzzle.island, 2);
+  run(puzzle, .6, -.4);
+  run(puzzle, 4, aim(puzzle, 1));
+  assert.equal(puzzle.island, 1);
+  run(puzzle, 4, aim(puzzle, 2));
+  assert.equal(puzzle.island, 3);
+  run(puzzle, 4, aim(puzzle, 3));
+  assert.equal(puzzle.phase, 'arrived');
+  assert.equal(puzzle.island, puzzle.goal);
+  assert.equal(new Puzzle(levels[3]).beaconLit, false);
+});
+
+test('light can form a detached bridge, but cannot activate a remote beacon or redirect a crossing', () => {
+  const puzzle = new Puzzle(levels[3]);
+  run(puzzle, 2, aim(puzzle, 1));
+  assert.ok(puzzle.walkable(puzzle.spans[1]));
+  assert.equal(puzzle.beaconLit, false);
+  assert.equal(puzzle.island, 0);
+
+  run(puzzle, 4, aim(puzzle, 0));
+  run(puzzle, 1, aim(puzzle, 1));
+  assert.equal(puzzle.phase, 'walking');
+  puzzle.angle = aim(puzzle, 2);
+  const stopped = puzzle.position;
+  run(puzzle, .7);
+  assert.equal(puzzle.phase, 'holding');
+  assert.deepEqual(puzzle.position, stopped);
+  run(puzzle, GRACE_SECONDS - .7);
+  assert.equal(puzzle.phase, 'returned');
+  assert.equal(puzzle.island, 1);
+  run(puzzle, 4);
+  assert.equal(puzzle.island, 3);
 });
 
 test('pointing at a future bridge does not detour or advance the traveler', () => {

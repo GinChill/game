@@ -2,6 +2,13 @@ export type Point = { x: number; y: number };
 
 export type Island = Point & { radius: number; name: string };
 
+export type Bridge = {
+  from: number;
+  to: number;
+  twoWay?: boolean;
+  needsBeacon?: boolean;
+};
+
 export type Level = {
   title: string;
   subtitle: string;
@@ -10,6 +17,9 @@ export type Level = {
   settle: number;
   initialAngle: number;
   islands: Island[];
+  bridges?: Bridge[];
+  numbered?: boolean;
+  beacon?: number;
 };
 
 export const WIDTH = 1120;
@@ -25,6 +35,7 @@ export const levels: Level[] = [
     arrival: '海路已经走完。窗里有人为他留着一盏灯。',
     settle: 0.14,
     initialAngle: -0.25,
+    numbered: true,
     islands: [
       { x: 432, y: 454, radius: 58, name: '出发' },
       { x: 650, y: 365, radius: 64, name: '潮石' },
@@ -48,8 +59,8 @@ export const levels: Level[] = [
   {
     title: '一程又一程',
     subtitle: '三夜',
-    instruction: '前路折回海湾。等旅人站稳，再按编号把灯光交给下一座桥。',
-    arrival: '最后一扇窗亮了。海上只剩回落的潮声。',
+    instruction: '前路折回海湾。等旅人站稳，再把光移向他脚边连着的下一段桥。',
+    arrival: '北礁已经落在身后。窗里传来熟悉的灯光。',
     settle: 0.37,
     initialAngle: -0.28,
     islands: [
@@ -58,6 +69,28 @@ export const levels: Level[] = [
       { x: 557, y: 238, radius: 54, name: '回声岛' },
       { x: 790, y: 222, radius: 60, name: '北礁' },
       { x: 974, y: 444, radius: 70, name: '归处' }
+    ]
+  },
+  {
+    title: '回潮',
+    subtitle: '四夜',
+    instruction: '归途的风门只认引灯岛的灯火。替旅人找到一条点灯的路。',
+    arrival: '两处灯火隔海相望。今夜，有人循着自己点亮的灯回了家。',
+    settle: 0.48,
+    initialAngle: -0.24,
+    beacon: 2,
+    islands: [
+      { x: 422, y: 310, radius: 53, name: '出发' },
+      { x: 610, y: 411, radius: 62, name: '岔湾' },
+      { x: 750, y: 548, radius: 66, name: '引灯岛' },
+      { x: 785, y: 208, radius: 55, name: '望海礁' },
+      { x: 1002, y: 292, radius: 72, name: '归处' }
+    ],
+    bridges: [
+      { from: 0, to: 1, twoWay: true },
+      { from: 1, to: 2, twoWay: true },
+      { from: 1, to: 3, twoWay: true },
+      { from: 3, to: 4, needsBeacon: true }
     ]
   }
 ];

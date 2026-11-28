@@ -68,6 +68,7 @@ button.primary:hover { background: #f9d291; }
 }
 .watch-copy { display: grid; gap: 5px; }
 .watch-copy span { color: #b5c7c3; font-size: 11px; letter-spacing: .13em; }
+.watch-copy .objective { margin-top: 3px; color: #d7c4a0; letter-spacing: .06em; }
 .watch strong { font-size: clamp(12px, 1.32cqw, 17px); font-weight: 500; }
 .route-progress { display: flex; gap: 5px; margin-top: 10px; }
 .route-progress i { width: 22px; height: 3px; border-radius: 2px; background: #506669; }

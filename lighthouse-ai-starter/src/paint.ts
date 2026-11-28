@@ -1,6 +1,6 @@
 import { BEAM_HALF_ANGLE, HEIGHT, LANTERN, WIDTH, type Island, type Point } from './levels.ts';
 import { cottage, drawIsland, lighthouse } from './islands.ts';
-import { interpolate, type Puzzle } from './puzzle.ts';
+import { interpolate, type Puzzle, type Span } from './puzzle.ts';
 import { ellipse, glow, makeSea, moveSea, polygon } from './sea.ts';
 
 const titleLamp = { x: 738, y: 251 };
@@ -45,10 +45,11 @@ function reflection(ctx: CanvasRenderingContext2D, lamp: Point, start: number, t
   }
 }
 
-function drawBridge(ctx: CanvasRenderingContext2D, puzzle: Puzzle, index: number) {
-  const span = puzzle.spans[index];
+function drawBridge(ctx: CanvasRenderingContext2D, puzzle: Puzzle, span: Span, index: number) {
   const lit = puzzle.walkable(span);
-  const current = puzzle.island === index;
+  const current = puzzle.canDepart(span);
+  const locked = puzzle.isLocked(span);
+  const formed = span.charge / puzzle.level.settle;
   const { entry, exit, marker } = span;
   const angle = Math.atan2(exit.y - entry.y, exit.x - entry.x);
   const length = Math.hypot(exit.x - entry.x, exit.y - entry.y);
@@ -56,8 +57,23 @@ function drawBridge(ctx: CanvasRenderingContext2D, puzzle: Puzzle, index: number
   ctx.translate(entry.x, entry.y);
   ctx.rotate(angle);
 
-  if (lit) {
-    glow(ctx, length / 2, 4, length * .7, '#e3bd6449', .19);
+  if (!lit) {
+    ctx.strokeStyle = current ? '#b3d2cbaf' : '#88a8a78c';
+    ctx.setLineDash([3, 5]);
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(length, 0);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  if (formed > 0) {
+    if (lit) glow(ctx, length / 2, 4, length * .7, '#e3bd6449', .19);
+    const shown = length * formed;
+    ctx.beginPath();
+    ctx.rect((length - shown) / 2, -8, shown, 18);
+    ctx.clip();
+    ctx.globalAlpha = lit ? 1 : .45 + formed * .49;
     ctx.fillStyle = '#362c29';
     ctx.fillRect(0, -5, length, 12);
     const boards = Math.ceil(length / 10);
@@ -68,38 +84,45 @@ function drawBridge(ctx: CanvasRenderingContext2D, puzzle: Puzzle, index: number
     }
     ctx.fillStyle = '#ffe2a1';
     ctx.fillRect(0, -5.6, length, 1.5);
-  } else {
-    ctx.strokeStyle = current ? '#b3d2cbaf' : '#88a8a78c';
-    ctx.setLineDash([3, 5]);
-    ctx.lineWidth = 1.2;
-    ctx.beginPath();
-    ctx.moveTo(0, 0);
-    ctx.lineTo(length, 0);
-    ctx.stroke();
-    ctx.setLineDash([]);
   }
   ctx.restore();
 
   ctx.save();
   ctx.translate(marker.x, marker.y);
   if (lit || current) glow(ctx, 0, 0, 27, lit ? '#ffcd6c70' : '#b6dcd338');
-  polygon(ctx, [{ x: 0, y: -9 }, { x: 9, y: 0 }, { x: 0, y: 9 }, { x: -9, y: 0 }], lit ? '#fff0bc' : '#a8c4bc');
+  polygon(ctx, [{ x: 0, y: -9 }, { x: 9, y: 0 }, { x: 0, y: 9 }, { x: -9, y: 0 }], lit ? '#fff0bc' : locked ? '#dbad83' : '#a8c4bc');
   if (!lit) polygon(ctx, [{ x: 0, y: -6 }, { x: 6, y: 0 }, { x: 0, y: 6 }, { x: -6, y: 0 }], '#203b43');
+  if (locked) {
+    ctx.fillStyle = '#dbad83';
+    ctx.fillRect(-2, -2, 4, 4);
+  }
   if (span.charge && !lit) {
     ctx.strokeStyle = '#ffd68b';
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.arc(0, 0, 13, -Math.PI / 2, -Math.PI / 2 + 2 * Math.PI * span.charge / puzzle.level.settle);
+    ctx.arc(0, 0, 13, -Math.PI / 2, -Math.PI / 2 + 2 * Math.PI * formed);
     ctx.stroke();
   }
-  ctx.font = '600 12px Consolas, monospace';
-  ctx.textAlign = 'center';
-  ctx.strokeStyle = '#142633';
-  ctx.lineWidth = 4;
-  ctx.strokeText(String(index + 1), 0, 25);
-  ctx.fillStyle = lit || current ? '#f4d59d' : '#becfca';
-  ctx.fillText(String(index + 1), 0, 25);
+  if (puzzle.level.numbered) label(ctx, String(index + 1), 0, 25, lit || current ? '#f4d59d' : '#becfca');
+  if (locked) label(ctx, '风门', 0, -17, '#e9c49d');
   ctx.restore();
+}
+
+function drawBeacon(ctx: CanvasRenderingContext2D, { x, y }: Point, lit: boolean) {
+  x += 19;
+  y -= 9;
+  ellipse(ctx, x + 3, y + 1, 15, 4, '#10263199');
+  polygon(ctx, [{ x: x - 7, y }, { x: x - 4, y: y - 22 }, { x: x + 4, y: y - 22 },
+    { x: x + 8, y }], '#8e9382');
+  ctx.fillStyle = '#213c44';
+  ctx.fillRect(x - 8, y - 31, 16, 12);
+  polygon(ctx, [{ x: x - 10, y: y - 30 }, { x, y: y - 37 }, { x: x + 10, y: y - 30 }], '#82948d');
+  ctx.fillStyle = lit ? '#fff0b3' : '#708d84';
+  ctx.fillRect(x - 4, y - 28, 8, 6);
+  if (lit) {
+    glow(ctx, x, y - 25, 60, '#ffc06d9c', .73);
+    glow(ctx, x, y + 10, 49, '#e8b96b4a', .22);
+  }
 }
 
 function label(ctx: CanvasRenderingContext2D, name: string, x: number, y: number, tone: string) {
@@ -184,13 +207,14 @@ export class Painter {
     ctx.drawImage(this.terrain, 0, 0);
     lighthouse(ctx, LANTERN, 404);
     label(ctx, '灯塔', 219, 479, '#a5bfb8');
-    puzzle.spans.forEach((_, index) => drawBridge(ctx, puzzle, index));
+    puzzle.spans.forEach((span, index) => drawBridge(ctx, puzzle, span, index));
 
     const islands = puzzle.level.islands;
-    const home = islands[islands.length - 1];
+    const home = islands[puzzle.goal];
     cottage(ctx, home.x + 9, home.y - 8, puzzle.phase === 'arrived');
+    if (puzzle.level.beacon !== undefined) drawBeacon(ctx, islands[puzzle.level.beacon], puzzle.beaconLit);
     islands.forEach(({ x, y, radius, name }, i) =>
-      label(ctx, name, x, y + radius * .68 + 13, i === islands.length - 1 ? '#efcb8a' : '#d0dfd3'));
+      label(ctx, name, x, y + radius * .68 + 13, i === puzzle.goal || (i === puzzle.level.beacon && puzzle.beaconLit) ? '#efcb8a' : '#d0dfd3'));
 
     if (puzzle.phase === 'holding') {
       const point = interpolate(LANTERN, puzzle.position, .94);

@@ -19,6 +19,7 @@ const victory = byId('victory');
 const next = byId<HTMLButtonElement>('next');
 const status = byId('status');
 const progress = byId('progress');
+const objective = byId('objective');
 const soundButton = byId<HTMLButtonElement>('sound');
 const sound = new Soundscape();
 const quietMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -36,6 +37,8 @@ const phaseText: Record<Phase, string> = {
   walking: '正在过桥',
   holding: '桥光熄灭 · 快照回去',
   returned: '已退回岛上 · 可重试',
+  relight: '已上岸 · 移开再照可折返',
+  locked: '风门关闭 · 引灯岛的灯未亮',
   arrived: '旅人已到家'
 };
 
@@ -43,6 +46,12 @@ function updateWatch() {
   if (!puzzle) return;
   const label = phaseText[puzzle.phase];
   if (status.textContent !== label) status.textContent = label;
+  if (puzzle.level.beacon !== undefined) {
+    const beacon = puzzle.beaconLit ? '引灯岛已点亮' : '引灯岛未点亮';
+    const location = puzzle.level.islands[puzzle.island].name + ' · ' + beacon;
+    if (objective.textContent !== location) objective.textContent = location;
+    return;
+  }
   const { island, spans } = puzzle;
   const progressLabel = '已通过 ' + island + ' / ' + spans.length + ' 座桥';
   if (progress.getAttribute('aria-label') === progressLabel) return;
@@ -72,9 +81,12 @@ function begin(level: number) {
   pauseButton.hidden = false;
   victory.hidden = true;
   stage.classList.add('aiming');
-  byId('folio').textContent = '0' + (level + 1) + ' / 03  ·  ' + puzzle.level.subtitle;
+  const formatNight = (number: number) => String(number).padStart(2, '0');
+  byId('folio').textContent = formatNight(level + 1) + ' / ' + formatNight(levels.length) + '  ·  ' + puzzle.level.subtitle;
   byId('chapter').textContent = puzzle.level.title;
   byId('instruction').textContent = puzzle.level.instruction;
+  objective.hidden = puzzle.level.beacon === undefined;
+  progress.hidden = !objective.hidden;
   progress.removeAttribute('aria-label');
   progress.replaceChildren(...puzzle.spans.map(() => {
     const dash = document.createElement('i');
