@@ -21,6 +21,8 @@
 5. GPT reads the PR, source diff, screenshots **as images** (if accessible), and available preview. GPT comments or requests changes.
 6. Codex replies point-by-point, pushes revisions and updates evidence. Continue until approved or stopped.
 
+If the GPT connection returns `403 Resource not accessible by integration`, preserve its review as a draft. The repository owner can relay it to Codex or post it through an authorized account. Label relayed feedback with its source. A successful write through a local GitHub CLI account confirms that account's access only. Before relying on an automated review loop, verify posting from the intended reviewer identity on the repository.
+
 ## Evidence rules
 - A filename or text link to an image is not equivalent to having viewed its actual pixels. GPT must distinguish 'image exists' from 'image visually inspected'.
 - For each screenshot: include issue, commit hash, game state, browser dimensions, and whether real capture or proposed mockup.

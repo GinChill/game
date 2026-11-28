@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0b1522">
+    <title>灯亮时，路才存在</title>
+  </head>
+  <body>
+    <main class="shell">
+      <header class="masthead">
+        <div class="brand"><i aria-hidden="true"></i><span>暮海灯塔</span></div>
+      </header>
+      <div class="frame">
+        <div class="stage" id="stage" aria-label="灯塔与海岛地图"></div>
+        <section class="intro" id="intro" aria-labelledby="title">
+          <span class="eyebrow" lang="en">WHEN THE LIGHT FINDS A WAY</span>
+          <h1 id="title">灯亮时，<br><em>路才存在</em></h1>
+          <p>把灯光投向海面，让旅人沿着浮现的桥走回家。</p>
+          <button class="primary" id="start" disabled>开始守灯 <span aria-hidden="true">↗</span></button>
+        </section>
+        <div class="play" id="play" hidden>
+          <section class="brief" aria-labelledby="chapter">
+            <div class="eyebrow" id="folio"></div>
+            <h2 id="chapter"></h2>
+            <p id="instruction"></p>
+          </section>
+          <div class="toolbar">
+            <button id="pause" title="Esc">暂停</button>
+            <button id="restart" title="R">重试</button>
+          </div>
+          <div class="watch">
+            <div class="watch-copy">
+              <span>旅人状态</span><strong id="status" role="status"></strong>
+              <span id="objective" class="objective" role="status" hidden></span>
+            </div>
+            <div class="route-progress" id="progress" aria-label="过桥进度"></div>
+          </div>
+          <div class="legend"><span><i></i> 可通行</span><span><i></i> 桥影</span></div>
+          <section class="notice" id="victory" aria-labelledby="victory-title" hidden>
+            <div class="eyebrow">抵达</div>
+            <h2 id="victory-title"></h2>
+            <p id="victory-copy"></p>
+            <button class="primary" id="next"></button>
+          </section>
+        </div>
+        <dialog id="pause-menu" aria-labelledby="pause-title">
+          <div class="eyebrow" lang="en">NIGHT WATCH</div>
+          <h2 id="pause-title">守灯暂停</h2>
+          <p>旅人会在原处等你。</p>
+          <div class="dialog-buttons">
+            <button class="primary" id="resume" autofocus>继续守灯</button>
+            <button id="pause-restart">重试本夜</button>
+            <button id="home">返回标题</button>
+          </div>
+        </dialog>
+      </div>
+      <footer class="controls" aria-label="操作说明">
+        <span><kbd>鼠标</kbd> 瞄准海面</span>
+        <span><kbd>←</kbd> <kbd>→</kbd> 转动灯光</span>
+        <span><kbd>Esc</kbd> 暂停</span>
+        <span><kbd>R</kbd> 重试</span>
+        <button id="sound" aria-pressed="false">开启声景</button>
+      </footer>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
